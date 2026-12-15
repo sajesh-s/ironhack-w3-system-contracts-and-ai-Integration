@@ -1,0 +1,11 @@
+{
+  "meeting_id": "escalation-2026-12-14",
+  "started_at": "2026-12-14T10:00:00+01:00",
+  "title": "Northwind Retail escalation call",
+  "participants": [
+    "Maya",
+    "Daniel",
+    "Priya"
+  ],
+  "transcript": "Maya: Northwind Retail is still blocked. Their order exports have failed since the last release.\nMaya: Daniel, can you send them a status update by Wednesday?\nDaniel: Yes, no problem.\nPriya: I'll reproduce the export failure in staging tomorrow.\nMaya: Someone should check whether other customers are affected by Thursday.\nMaya: Priya, please also update the escalation runbook next week.\nPriya: Sure.\nMaya: We've decided to keep the export service on the previous version until the fix is tested."
+}

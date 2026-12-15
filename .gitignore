@@ -1,0 +1,9 @@
+.env
+.venv/
+input/private/
+evidence/processed.json
+evidence/runs/*
+!evidence/runs/samples/
+__pycache__/
+.pytest_cache/
+.DS_Store

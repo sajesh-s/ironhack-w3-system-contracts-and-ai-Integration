@@ -1,0 +1,8 @@
+{
+  "input_file": "input_invalid.json",
+  "dry_run": false,
+  "status": "failed",
+  "error_code": "INPUT_MISSING_FIELD",
+  "meeting_id": "escalation-missing-transcript",
+  "error": "ERROR INPUT_MISSING_FIELD: required field 'transcript' is missing (field/card: transcript)"
+}

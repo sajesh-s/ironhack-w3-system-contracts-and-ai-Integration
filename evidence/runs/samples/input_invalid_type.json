@@ -1,0 +1,8 @@
+{
+  "input_file": "input_invalid_type.json",
+  "dry_run": false,
+  "status": "failed",
+  "error_code": "INPUT_INVALID_TYPE",
+  "meeting_id": "escalation-wrong-type",
+  "error": "ERROR INPUT_INVALID_TYPE: 'participants' has the wrong type: Input should be a valid list (field/card: participants)"
+}

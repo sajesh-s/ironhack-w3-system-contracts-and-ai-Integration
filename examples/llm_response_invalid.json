@@ -1,0 +1,10 @@
+{
+  "decisions": [],
+  "tasks": [
+    {
+      "title": "Send Northwind a status update",
+      "due_spoken": "by Wednesday",
+      "source_quote": "Daniel, can you send them a status update by Wednesday?"
+    }
+  ]
+}
