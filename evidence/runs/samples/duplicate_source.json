@@ -1,0 +1,9 @@
+{
+  "input_file": "input_valid.json",
+  "dry_run": false,
+  "status": "failed",
+  "error_code": "DUPLICATE_SOURCE",
+  "meeting_id": "escalation-2026-12-14",
+  "input_validation": "passed",
+  "error": "ERROR DUPLICATE_SOURCE: this meeting was already processed; no cards created (field/card: escalation-2026-12-14)"
+}

@@ -1,0 +1,542 @@
+{
+  "input_file": "input_valid.json",
+  "dry_run": false,
+  "status": "success",
+  "error_code": null,
+  "meeting_id": "escalation-2026-12-14",
+  "input_validation": "passed",
+  "fields_sent_to_llm": {
+    "transcript": "Maya: Northwind Retail is still blocked. Their order exports have failed since the last release.\nMaya: Daniel, can you send them a status update by Wednesday?\nDaniel: Yes, no problem.\nPriya: I'll reproduce the export failure in staging tomorrow.\nMaya: Someone should check whether other customers are affected by Thursday.\nMaya: Priya, please also update the escalation runbook next week.\nPriya: Sure.\nMaya: We've decided to keep the export service on the previous version until the fix is tested.",
+    "title": "Northwind Retail escalation call",
+    "participants": [
+      "Maya",
+      "Daniel",
+      "Priya"
+    ]
+  },
+  "raw_llm_response": "{\n  \"decisions\": [{\"text\": \"Keep the export service on the previous version until the fix is tested.\", \"source_quote\": \"We've decided to keep the export service on the previous version until the fix is tested.\"}],\n  \"tasks\": [\n    {\"title\": \"Send a status update\", \"owner_spoken\": \"Daniel\", \"due_spoken\": \"Wednesday\", \"source_quote\": \"Daniel, can you send them a status update by Wednesday?\"},\n    {\"title\": \"Reproduce the export failure\", \"owner_spoken\": \"I\", \"due_spoken\": \"tomorrow\", \"source_quote\": \"I'll reproduce the export failure in staging tomorrow.\"},\n    {\"title\": \"Check whether other customers are affected\", \"owner_spoken\": null, \"due_spoken\": \"Thursday\", \"source_quote\": \"Someone should check whether other customers are affected by Thursday.\"},\n    {\"title\": \"Update the escalation runbook\", \"owner_spoken\": \"Priya\", \"due_spoken\": \"next week\", \"source_quote\": \"Priya, please also update the escalation runbook next week.\"}\n  ]\n}",
+  "llm_validation": "passed",
+  "resolved_items": [
+    {
+      "key": "escalation-2026-12-14 / task-1",
+      "name": "Send a status update",
+      "owner": "Daniel Ortiz",
+      "due": "2026-12-16T17:00:00+01:00",
+      "list": "todo",
+      "labels": [],
+      "source_quote": "Daniel, can you send them a status update by Wednesday?"
+    },
+    {
+      "key": "escalation-2026-12-14 / task-2",
+      "name": "Reproduce the export failure",
+      "owner": "Priya Nair",
+      "due": "2026-12-15T17:00:00+01:00",
+      "list": "todo",
+      "labels": [],
+      "source_quote": "I'll reproduce the export failure in staging tomorrow."
+    },
+    {
+      "key": "escalation-2026-12-14 / task-3",
+      "name": "Check whether other customers are affected",
+      "owner": null,
+      "due": "2026-12-17T17:00:00+01:00",
+      "list": "review",
+      "labels": [
+        "missing-owner"
+      ],
+      "source_quote": "Someone should check whether other customers are affected by Thursday."
+    },
+    {
+      "key": "escalation-2026-12-14 / task-4",
+      "name": "Update the escalation runbook",
+      "owner": "Priya Nair",
+      "due": null,
+      "list": "review",
+      "labels": [
+        "missing-due-date"
+      ],
+      "source_quote": "Priya, please also update the escalation runbook next week."
+    },
+    {
+      "key": "escalation-2026-12-14 / decision-1",
+      "name": "Keep the export service on the previous version until the fix is tested.",
+      "owner": null,
+      "due": null,
+      "list": "decisions",
+      "labels": [],
+      "source_quote": "We've decided to keep the export service on the previous version until the fix is tested."
+    }
+  ],
+  "trello": [
+    {
+      "method": "POST",
+      "url": "https://api.trello.com/1/cards",
+      "body": {
+        "name": "Send a status update",
+        "idList": "6b211d2d750610e460f64e29",
+        "desc": "Owner: Daniel Ortiz\nQuote: \"Daniel, can you send them a status update by Wednesday?\"\nsource: escalation-2026-12-14 / task-1",
+        "due": "2026-12-16T17:00:00+01:00"
+      },
+      "status": 200,
+      "response": {
+        "id": "6b2122e05084c46eacae9bda",
+        "agent": null,
+        "badges": {
+          "attachments": 0,
+          "fogbugz": "",
+          "checkItems": 0,
+          "checkItemsChecked": 0,
+          "checkItemsEarliestDue": null,
+          "comments": 0,
+          "description": true,
+          "due": "2026-12-16T16:00:00.000Z",
+          "dueComplete": false,
+          "lastUpdatedByAi": false,
+          "start": null,
+          "externalSource": null,
+          "attachmentsByType": {
+            "trello": {
+              "board": 0,
+              "card": 0
+            }
+          },
+          "location": false,
+          "votes": 0,
+          "maliciousAttachments": 0,
+          "viewingMemberVoted": false,
+          "subscribed": false
+        },
+        "checkItemStates": [],
+        "closed": false,
+        "dueComplete": false,
+        "dateLastActivity": "2026-12-15T11:22:08.329Z",
+        "desc": "Owner: Daniel Ortiz\nQuote: \"Daniel, can you send them a status update by Wednesday?\"\nsource: escalation-2026-12-14 / task-1",
+        "descData": {
+          "emoji": {}
+        },
+        "due": "2026-12-16T16:00:00.000Z",
+        "dueReminder": null,
+        "email": null,
+        "idBoard": "6ad53616f66434da875571d3",
+        "idChecklists": [],
+        "idList": "6b211d2d750610e460f64e29",
+        "idMembers": [],
+        "idMembersVoted": [],
+        "idShort": 180,
+        "idAttachmentCover": null,
+        "labels": [],
+        "idLabels": [],
+        "lastSummaryChangeEventAt": null,
+        "manifest": null,
+        "manualCoverAttachment": false,
+        "name": "Send a status update",
+        "nodeId": "ari:cloud:trello::card/workspace/60c979538dfc2e4ca1e7c438/6b2122e05084c46eacae9bda",
+        "pinned": false,
+        "pos": 140737488355328,
+        "shortLink": "AOoZUJvg",
+        "shortUrl": "https://trello.com/c/AOoZUJvg",
+        "start": null,
+        "subscribed": false,
+        "url": "https://trello.com/c/AOoZUJvg/180-send-a-status-update",
+        "cover": {
+          "idAttachment": null,
+          "color": null,
+          "idUploadedBackground": null,
+          "size": "normal",
+          "brightness": "dark",
+          "yPosition": 0.5,
+          "idPlugin": null
+        },
+        "isTemplate": false,
+        "cardRole": null,
+        "mirrorSourceId": null,
+        "attachments": [],
+        "stickers": [],
+        "limits": {}
+      }
+    },
+    {
+      "method": "POST",
+      "url": "https://api.trello.com/1/cards",
+      "body": {
+        "name": "Reproduce the export failure",
+        "idList": "6b211d2d750610e460f64e29",
+        "desc": "Owner: Priya Nair\nQuote: \"I'll reproduce the export failure in staging tomorrow.\"\nsource: escalation-2026-12-14 / task-2",
+        "due": "2026-12-15T17:00:00+01:00"
+      },
+      "status": 200,
+      "response": {
+        "id": "6b2122e098ee6405c2231a58",
+        "agent": null,
+        "badges": {
+          "attachments": 0,
+          "fogbugz": "",
+          "checkItems": 0,
+          "checkItemsChecked": 0,
+          "checkItemsEarliestDue": null,
+          "comments": 0,
+          "description": true,
+          "due": "2026-12-15T16:00:00.000Z",
+          "dueComplete": false,
+          "lastUpdatedByAi": false,
+          "start": null,
+          "externalSource": null,
+          "attachmentsByType": {
+            "trello": {
+              "board": 0,
+              "card": 0
+            }
+          },
+          "location": false,
+          "votes": 0,
+          "maliciousAttachments": 0,
+          "viewingMemberVoted": false,
+          "subscribed": false
+        },
+        "checkItemStates": [],
+        "closed": false,
+        "dueComplete": false,
+        "dateLastActivity": "2026-12-15T11:22:08.972Z",
+        "desc": "Owner: Priya Nair\nQuote: \"I'll reproduce the export failure in staging tomorrow.\"\nsource: escalation-2026-12-14 / task-2",
+        "descData": {
+          "emoji": {}
+        },
+        "due": "2026-12-15T16:00:00.000Z",
+        "dueReminder": null,
+        "email": null,
+        "idBoard": "6ad53616f66434da875571d3",
+        "idChecklists": [],
+        "idList": "6b211d2d750610e460f64e29",
+        "idMembers": [],
+        "idMembersVoted": [],
+        "idShort": 181,
+        "idAttachmentCover": null,
+        "labels": [],
+        "idLabels": [],
+        "lastSummaryChangeEventAt": null,
+        "manifest": null,
+        "manualCoverAttachment": false,
+        "name": "Reproduce the export failure",
+        "nodeId": "ari:cloud:trello::card/workspace/60c979538dfc2e4ca1e7c438/6b2122e098ee6405c2231a58",
+        "pinned": false,
+        "pos": 140737488371712,
+        "shortLink": "QusAFDPx",
+        "shortUrl": "https://trello.com/c/QusAFDPx",
+        "start": null,
+        "subscribed": false,
+        "url": "https://trello.com/c/QusAFDPx/181-reproduce-the-export-failure",
+        "cover": {
+          "idAttachment": null,
+          "color": null,
+          "idUploadedBackground": null,
+          "size": "normal",
+          "brightness": "dark",
+          "yPosition": 0.5,
+          "idPlugin": null
+        },
+        "isTemplate": false,
+        "cardRole": null,
+        "mirrorSourceId": null,
+        "attachments": [],
+        "stickers": [],
+        "limits": {}
+      }
+    },
+    {
+      "method": "POST",
+      "url": "https://api.trello.com/1/cards",
+      "body": {
+        "name": "Check whether other customers are affected",
+        "idList": "6b211d3aa54a12b7a36a2eff",
+        "desc": "Owner: missing\nQuote: \"Someone should check whether other customers are affected by Thursday.\"\nsource: escalation-2026-12-14 / task-3",
+        "due": "2026-12-17T17:00:00+01:00",
+        "idLabels": [
+          "6b211d81d899c292df19deca"
+        ]
+      },
+      "status": 200,
+      "response": {
+        "id": "6b2122e11a1505b6471072f1",
+        "agent": null,
+        "badges": {
+          "attachments": 0,
+          "fogbugz": "",
+          "checkItems": 0,
+          "checkItemsChecked": 0,
+          "checkItemsEarliestDue": null,
+          "comments": 0,
+          "description": true,
+          "due": "2026-12-17T16:00:00.000Z",
+          "dueComplete": false,
+          "lastUpdatedByAi": false,
+          "start": null,
+          "externalSource": null,
+          "attachmentsByType": {
+            "trello": {
+              "board": 0,
+              "card": 0
+            }
+          },
+          "location": false,
+          "votes": 0,
+          "maliciousAttachments": 0,
+          "viewingMemberVoted": false,
+          "subscribed": false
+        },
+        "checkItemStates": [],
+        "closed": false,
+        "dueComplete": false,
+        "dateLastActivity": "2026-12-15T11:22:09.601Z",
+        "desc": "Owner: missing\nQuote: \"Someone should check whether other customers are affected by Thursday.\"\nsource: escalation-2026-12-14 / task-3",
+        "descData": {
+          "emoji": {}
+        },
+        "due": "2026-12-17T16:00:00.000Z",
+        "dueReminder": null,
+        "email": null,
+        "idBoard": "6ad53616f66434da875571d3",
+        "idChecklists": [],
+        "idList": "6b211d3aa54a12b7a36a2eff",
+        "idMembers": [],
+        "idMembersVoted": [],
+        "idShort": 182,
+        "idAttachmentCover": null,
+        "labels": [
+          {
+            "id": "6b211d81d899c292df19deca",
+            "idBoard": "6ad53616f66434da875571d3",
+            "idOrganization": "60c979538dfc2e4ca1e7c438",
+            "name": "missing-owner",
+            "nodeId": "ari:cloud:trello::label/workspace/60c979538dfc2e4ca1e7c438/6b211d81d899c292df19deca",
+            "color": "red",
+            "uses": 1
+          }
+        ],
+        "idLabels": [
+          "6b211d81d899c292df19deca"
+        ],
+        "lastSummaryChangeEventAt": null,
+        "manifest": null,
+        "manualCoverAttachment": false,
+        "name": "Check whether other customers are affected",
+        "nodeId": "ari:cloud:trello::card/workspace/60c979538dfc2e4ca1e7c438/6b2122e11a1505b6471072f1",
+        "pinned": false,
+        "pos": 140737488355328,
+        "shortLink": "lzuo1uBv",
+        "shortUrl": "https://trello.com/c/lzuo1uBv",
+        "start": null,
+        "subscribed": false,
+        "url": "https://trello.com/c/lzuo1uBv/182-check-whether-other-customers-are-affected",
+        "cover": {
+          "idAttachment": null,
+          "color": null,
+          "idUploadedBackground": null,
+          "size": "normal",
+          "brightness": "dark",
+          "yPosition": 0.5,
+          "idPlugin": null
+        },
+        "isTemplate": false,
+        "cardRole": null,
+        "mirrorSourceId": null,
+        "attachments": [],
+        "stickers": [],
+        "limits": {}
+      }
+    },
+    {
+      "method": "POST",
+      "url": "https://api.trello.com/1/cards",
+      "body": {
+        "name": "Update the escalation runbook",
+        "idList": "6b211d3aa54a12b7a36a2eff",
+        "desc": "Owner: Priya Nair\nQuote: \"Priya, please also update the escalation runbook next week.\"\nsource: escalation-2026-12-14 / task-4",
+        "idLabels": [
+          "6b211d8c2349ce3a584050fa"
+        ]
+      },
+      "status": 200,
+      "response": {
+        "id": "6b2122e22cede358154582ae",
+        "agent": null,
+        "badges": {
+          "attachments": 0,
+          "fogbugz": "",
+          "checkItems": 0,
+          "checkItemsChecked": 0,
+          "checkItemsEarliestDue": null,
+          "comments": 0,
+          "description": true,
+          "due": null,
+          "dueComplete": false,
+          "lastUpdatedByAi": false,
+          "start": null,
+          "externalSource": null,
+          "attachmentsByType": {
+            "trello": {
+              "board": 0,
+              "card": 0
+            }
+          },
+          "location": false,
+          "votes": 0,
+          "maliciousAttachments": 0,
+          "viewingMemberVoted": false,
+          "subscribed": false
+        },
+        "checkItemStates": [],
+        "closed": false,
+        "dueComplete": false,
+        "dateLastActivity": "2026-12-15T11:22:10.155Z",
+        "desc": "Owner: Priya Nair\nQuote: \"Priya, please also update the escalation runbook next week.\"\nsource: escalation-2026-12-14 / task-4",
+        "descData": {
+          "emoji": {}
+        },
+        "due": null,
+        "dueReminder": null,
+        "email": null,
+        "idBoard": "6ad53616f66434da875571d3",
+        "idChecklists": [],
+        "idList": "6b211d3aa54a12b7a36a2eff",
+        "idMembers": [],
+        "idMembersVoted": [],
+        "idShort": 183,
+        "idAttachmentCover": null,
+        "labels": [
+          {
+            "id": "6b211d8c2349ce3a584050fa",
+            "idBoard": "6ad53616f66434da875571d3",
+            "idOrganization": "60c979538dfc2e4ca1e7c438",
+            "name": "missing-due-date",
+            "nodeId": "ari:cloud:trello::label/workspace/60c979538dfc2e4ca1e7c438/6b211d8c2349ce3a584050fa",
+            "color": "orange",
+            "uses": 1
+          }
+        ],
+        "idLabels": [
+          "6b211d8c2349ce3a584050fa"
+        ],
+        "lastSummaryChangeEventAt": null,
+        "manifest": null,
+        "manualCoverAttachment": false,
+        "name": "Update the escalation runbook",
+        "nodeId": "ari:cloud:trello::card/workspace/60c979538dfc2e4ca1e7c438/6b2122e22cede358154582ae",
+        "pinned": false,
+        "pos": 140737488371712,
+        "shortLink": "VES1QeCa",
+        "shortUrl": "https://trello.com/c/VES1QeCa",
+        "start": null,
+        "subscribed": false,
+        "url": "https://trello.com/c/VES1QeCa/183-update-the-escalation-runbook",
+        "cover": {
+          "idAttachment": null,
+          "color": null,
+          "idUploadedBackground": null,
+          "size": "normal",
+          "brightness": "dark",
+          "yPosition": 0.5,
+          "idPlugin": null
+        },
+        "isTemplate": false,
+        "cardRole": null,
+        "mirrorSourceId": null,
+        "attachments": [],
+        "stickers": [],
+        "limits": {}
+      }
+    },
+    {
+      "method": "POST",
+      "url": "https://api.trello.com/1/cards",
+      "body": {
+        "name": "Keep the export service on the previous version until the fix is tested.",
+        "idList": "6b211d41b2973e2aff615258",
+        "desc": "Quote: \"We've decided to keep the export service on the previous version until the fix is tested.\"\nsource: escalation-2026-12-14 / decision-1"
+      },
+      "status": 200,
+      "response": {
+        "id": "6b2122e224c85c34e447456c",
+        "agent": null,
+        "badges": {
+          "attachments": 0,
+          "fogbugz": "",
+          "checkItems": 0,
+          "checkItemsChecked": 0,
+          "checkItemsEarliestDue": null,
+          "comments": 0,
+          "description": true,
+          "due": null,
+          "dueComplete": false,
+          "lastUpdatedByAi": false,
+          "start": null,
+          "externalSource": null,
+          "attachmentsByType": {
+            "trello": {
+              "board": 0,
+              "card": 0
+            }
+          },
+          "location": false,
+          "votes": 0,
+          "maliciousAttachments": 0,
+          "viewingMemberVoted": false,
+          "subscribed": false
+        },
+        "checkItemStates": [],
+        "closed": false,
+        "dueComplete": false,
+        "dateLastActivity": "2026-12-15T11:22:10.772Z",
+        "desc": "Quote: \"We've decided to keep the export service on the previous version until the fix is tested.\"\nsource: escalation-2026-12-14 / decision-1",
+        "descData": {
+          "emoji": {}
+        },
+        "due": null,
+        "dueReminder": null,
+        "email": null,
+        "idBoard": "6ad53616f66434da875571d3",
+        "idChecklists": [],
+        "idList": "6b211d41b2973e2aff615258",
+        "idMembers": [],
+        "idMembersVoted": [],
+        "idShort": 184,
+        "idAttachmentCover": null,
+        "labels": [],
+        "idLabels": [],
+        "lastSummaryChangeEventAt": null,
+        "manifest": null,
+        "manualCoverAttachment": false,
+        "name": "Keep the export service on the previous version until the fix is tested.",
+        "nodeId": "ari:cloud:trello::card/workspace/60c979538dfc2e4ca1e7c438/6b2122e224c85c34e447456c",
+        "pinned": false,
+        "pos": 140737488355328,
+        "shortLink": "ifSr9vR3",
+        "shortUrl": "https://trello.com/c/ifSr9vR3",
+        "start": null,
+        "subscribed": false,
+        "url": "https://trello.com/c/ifSr9vR3/184-keep-the-export-service-on-the-previous-version-until-the-fix-is-tested",
+        "cover": {
+          "idAttachment": null,
+          "color": null,
+          "idUploadedBackground": null,
+          "size": "normal",
+          "brightness": "dark",
+          "yPosition": 0.5,
+          "idPlugin": null
+        },
+        "isTemplate": false,
+        "cardRole": null,
+        "mirrorSourceId": null,
+        "attachments": [],
+        "stickers": [],
+        "limits": {}
+      }
+    }
+  ],
+  "cards": {
+    "escalation-2026-12-14 / task-1": "6b2122e05084c46eacae9bda",
+    "escalation-2026-12-14 / task-2": "6b2122e098ee6405c2231a58",
+    "escalation-2026-12-14 / task-3": "6b2122e11a1505b6471072f1",
+    "escalation-2026-12-14 / task-4": "6b2122e22cede358154582ae",
+    "escalation-2026-12-14 / decision-1": "6b2122e224c85c34e447456c"
+  }
+}

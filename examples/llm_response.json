@@ -1,0 +1,34 @@
+{
+  "decisions": [
+    {
+      "text": "Keep the export service on the previous version until the fix is tested.",
+      "source_quote": "We've decided to keep the export service on the previous version until the fix is tested."
+    }
+  ],
+  "tasks": [
+    {
+      "title": "Send a status update",
+      "owner_spoken": "Daniel",
+      "due_spoken": "Wednesday",
+      "source_quote": "Daniel, can you send them a status update by Wednesday?"
+    },
+    {
+      "title": "Reproduce the export failure",
+      "owner_spoken": "I",
+      "due_spoken": "tomorrow",
+      "source_quote": "I'll reproduce the export failure in staging tomorrow."
+    },
+    {
+      "title": "Check whether other customers are affected",
+      "owner_spoken": null,
+      "due_spoken": "Thursday",
+      "source_quote": "Someone should check whether other customers are affected by Thursday."
+    },
+    {
+      "title": "Update the escalation runbook",
+      "owner_spoken": "Priya",
+      "due_spoken": "next week",
+      "source_quote": "Priya, please also update the escalation runbook next week."
+    }
+  ]
+}

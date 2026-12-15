@@ -1,0 +1,88 @@
+{
+  "id": "6b2122e11a1505b6471072f1",
+  "agent": null,
+  "badges": {
+    "attachments": 0,
+    "fogbugz": "",
+    "checkItems": 0,
+    "checkItemsChecked": 0,
+    "checkItemsEarliestDue": null,
+    "comments": 0,
+    "description": true,
+    "due": "2026-12-17T16:00:00.000Z",
+    "dueComplete": false,
+    "lastUpdatedByAi": false,
+    "start": null,
+    "externalSource": null,
+    "attachmentsByType": {
+      "trello": {
+        "board": 0,
+        "card": 0
+      }
+    },
+    "location": false,
+    "votes": 0,
+    "maliciousAttachments": 0,
+    "viewingMemberVoted": false,
+    "subscribed": false
+  },
+  "checkItemStates": [],
+  "closed": false,
+  "dueComplete": false,
+  "dateLastActivity": "2026-12-15T11:22:09.601Z",
+  "desc": "Owner: missing\nQuote: \"Someone should check whether other customers are affected by Thursday.\"\nsource: escalation-2026-12-14 / task-3",
+  "descData": {
+    "emoji": {}
+  },
+  "due": "2026-12-17T16:00:00.000Z",
+  "dueReminder": null,
+  "email": null,
+  "idBoard": "6ad53616f66434da875571d3",
+  "idChecklists": [],
+  "idList": "6b211d3aa54a12b7a36a2eff",
+  "idMembers": [],
+  "idMembersVoted": [],
+  "idShort": 182,
+  "idAttachmentCover": null,
+  "labels": [
+    {
+      "id": "6b211d81d899c292df19deca",
+      "idBoard": "6ad53616f66434da875571d3",
+      "idOrganization": "60c979538dfc2e4ca1e7c438",
+      "name": "missing-owner",
+      "nodeId": "ari:cloud:trello::label/workspace/60c979538dfc2e4ca1e7c438/6b211d81d899c292df19deca",
+      "color": "red",
+      "uses": 1
+    }
+  ],
+  "idLabels": [
+    "6b211d81d899c292df19deca"
+  ],
+  "lastSummaryChangeEventAt": null,
+  "manifest": null,
+  "manualCoverAttachment": false,
+  "name": "Check whether other customers are affected",
+  "nodeId": "ari:cloud:trello::card/workspace/60c979538dfc2e4ca1e7c438/6b2122e11a1505b6471072f1",
+  "pinned": false,
+  "pos": 140737488355328,
+  "shortLink": "lzuo1uBv",
+  "shortUrl": "https://trello.com/c/lzuo1uBv",
+  "start": null,
+  "subscribed": false,
+  "url": "https://trello.com/c/lzuo1uBv/182-check-whether-other-customers-are-affected",
+  "cover": {
+    "idAttachment": null,
+    "color": null,
+    "idUploadedBackground": null,
+    "size": "normal",
+    "brightness": "dark",
+    "yPosition": 0.5,
+    "idPlugin": null
+  },
+  "isTemplate": false,
+  "cardRole": null,
+  "mirrorSourceId": null,
+  "attachments": [],
+  "stickers": [],
+  "limits": {}
+}
