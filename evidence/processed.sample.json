@@ -1,0 +1,63 @@
+{
+  "escalation-2026-12-14": {
+    "status": "complete",
+    "items": [
+      {
+        "key": "escalation-2026-12-14 / task-1",
+        "name": "Send a status update",
+        "owner": "Daniel Ortiz",
+        "due": "2026-12-16T17:00:00+01:00",
+        "list": "todo",
+        "labels": [],
+        "source_quote": "Daniel, can you send them a status update by Wednesday?"
+      },
+      {
+        "key": "escalation-2026-12-14 / task-2",
+        "name": "Reproduce the export failure",
+        "owner": "Priya Nair",
+        "due": "2026-12-15T17:00:00+01:00",
+        "list": "todo",
+        "labels": [],
+        "source_quote": "I'll reproduce the export failure in staging tomorrow."
+      },
+      {
+        "key": "escalation-2026-12-14 / task-3",
+        "name": "Check whether other customers are affected",
+        "owner": null,
+        "due": "2026-12-17T17:00:00+01:00",
+        "list": "review",
+        "labels": [
+          "missing-owner"
+        ],
+        "source_quote": "Someone should check whether other customers are affected by Thursday."
+      },
+      {
+        "key": "escalation-2026-12-14 / task-4",
+        "name": "Update the escalation runbook",
+        "owner": "Priya Nair",
+        "due": null,
+        "list": "review",
+        "labels": [
+          "missing-due-date"
+        ],
+        "source_quote": "Priya, please also update the escalation runbook next week."
+      },
+      {
+        "key": "escalation-2026-12-14 / decision-1",
+        "name": "Keep the export service on the previous version until the fix is tested.",
+        "owner": null,
+        "due": null,
+        "list": "decisions",
+        "labels": [],
+        "source_quote": "We've decided to keep the export service on the previous version until the fix is tested."
+      }
+    ],
+    "cards": {
+      "escalation-2026-12-14 / task-1": "6b2122e05084c46eacae9bda",
+      "escalation-2026-12-14 / task-2": "6b2122e098ee6405c2231a58",
+      "escalation-2026-12-14 / task-3": "6b2122e11a1505b6471072f1",
+      "escalation-2026-12-14 / task-4": "6b2122e22cede358154582ae",
+      "escalation-2026-12-14 / decision-1": "6b2122e224c85c34e447456c"
+    }
+  }
+}

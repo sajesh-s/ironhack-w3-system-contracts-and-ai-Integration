@@ -1,0 +1,19 @@
+{
+  "input_file": "input_valid.json",
+  "dry_run": false,
+  "status": "failed",
+  "error_code": "LLM_MISSING_FIELD",
+  "meeting_id": "escalation-2026-12-14",
+  "input_validation": "passed",
+  "fields_sent_to_llm": {
+    "transcript": "Maya: Northwind Retail is still blocked. Their order exports have failed since the last release.\nMaya: Daniel, can you send them a status update by Wednesday?\nDaniel: Yes, no problem.\nPriya: I'll reproduce the export failure in staging tomorrow.\nMaya: Someone should check whether other customers are affected by Thursday.\nMaya: Priya, please also update the escalation runbook next week.\nPriya: Sure.\nMaya: We've decided to keep the export service on the previous version until the fix is tested.",
+    "title": "Northwind Retail escalation call",
+    "participants": [
+      "Maya",
+      "Daniel",
+      "Priya"
+    ]
+  },
+  "raw_llm_response": "{\n  \"decisions\": [],\n  \"tasks\": [\n    {\n      \"title\": \"Send Northwind a status update\",\n      \"due_spoken\": \"by Wednesday\",\n      \"source_quote\": \"Daniel, can you send them a status update by Wednesday?\"\n    }\n  ]\n}\n",
+  "error": "ERROR LLM_MISSING_FIELD: the LLM response breaks the contract: Field required (field/card: tasks.0.owner_spoken)"
+}

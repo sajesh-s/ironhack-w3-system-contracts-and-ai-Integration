@@ -112,6 +112,7 @@ Conversations are saved to `input/private/omi/` (git-ignored). Discarded or empt
 | `src/integration.py` | Runs the steps in order, keeps the ledger, writes evidence |
 | `examples/` | Valid and invalid example files |
 | `evidence/runs/samples/` | Saved evidence |
+| `evidence/processed.sample.json` | Example of the duplicate ledger after the happy path; the code never reads it |
 | `src/omi_adapter.py` | Omi conversation → transcript record |
 | `src/omi_webhook.py` | Receives Omi webhooks, queues records, runs the pipeline |
 | `examples/omi_conversation.json` | Synthetic Omi webhook payload |
@@ -131,3 +132,19 @@ Conversations are saved to `input/private/omi/` (git-ignored). Discarded or empt
 | Omi payload missing a field | `OMI_MISSING_FIELD` |
 
 All other codes are in `contracts.md`.
+
+## Evidence samples
+
+Every run writes a record to `evidence/runs/` (git-ignored). These copies in `evidence/runs/samples/` are committed:
+
+| File | Result | How it was produced |
+|---|---|---|
+| `success_happy_path.json` | 5 cards created | Live run of `examples/input_valid.json` with gpt-4o-mini and the real Trello board |
+| `duplicate_source.json` | `DUPLICATE_SOURCE`, exit 2 | The same command run a second time |
+| `input_missing_field.json` | `INPUT_MISSING_FIELD` | `examples/input_invalid.json` (no `transcript`) |
+| `input_invalid_type.json` | `INPUT_INVALID_TYPE` | `examples/input_invalid_type.json` (`participants` is a string) |
+| `llm_invalid_json.json` | `LLM_INVALID_JSON` | Real pipeline, fake LLM returning prose plus a cut-off JSON fence |
+| `llm_missing_field.json` | `LLM_MISSING_FIELD` | Real pipeline, fake LLM returning `examples/llm_response_invalid.json` (no `owner_spoken`) |
+| `dest_unavailable.json` | `DEST_UNAVAILABLE` | Real pipeline, mocked Trello answering HTTP 503: 3 POSTs, with a trace-line lookup before each retry |
+
+The last three use fake settings, so they contain no real keys or board IDs. Their LLM and Trello calls were simulated, the same way the tests do it.
