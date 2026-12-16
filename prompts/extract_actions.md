@@ -7,8 +7,13 @@ Return one JSON object and nothing else: no prose and no markdown fences.
 
 {
   "decisions": [{"text": "...", "source_quote": "..."}],
-  "tasks": [{"title": "...", "owner_spoken": "... or null", "due_spoken": "... or null", "source_quote": "..."}]
+  "tasks": [
+    {"title": "...", "owner_spoken": "...", "due_spoken": "...", "source_quote": "..."},
+    {"title": "...", "owner_spoken": null, "due_spoken": null, "source_quote": "..."}
+  ]
 }
+
+"owner_spoken" and "due_spoken" are either a string or null, as in the two tasks above.
 
 Rules:
 1. Include every key shown above. Add no other keys.
@@ -18,7 +23,7 @@ Rules:
 5. "owner_spoken" is the owner exactly as spoken. If a speaker takes the task with "I", "I'll" or "me", return "I" and quote the line where they say it. Do not replace "I" with a name.
 6. If no single person is named, for example "someone" or "we", "owner_spoken" is null.
 7. "due_spoken" is the due date exactly as spoken, for example "next Friday". Do not calculate a date. If none is stated, it is null.
-8. Never guess an owner or a due date.
+8. Never guess an owner or a due date. A missing value is JSON null, never the text "null".
 9. If there are no decisions or tasks, return {"decisions": [], "tasks": []}.
 
 ## User
