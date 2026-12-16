@@ -45,6 +45,18 @@ transcript JSON file
 
 Never move a "Code" responsibility into the prompt.
 
+### Second source: Omi webhook
+
+Omi conversations enter the same pipeline. The webhook only receives, converts and queues; it never changes steps 1–8.
+
+```
+Omi POST /omi/<secret>?uid=…  (omi_webhook.py)
+  → check secret (+ uid if set), body ≤ 1 MB
+  → convert the Omi conversation into a transcript record  (omi_adapter.py, deterministic, no LLM)
+  → save it to input/private/omi/<meeting_id>.json, reply 200 at once
+  → one worker thread runs steps 1–8 on each saved record, one at a time
+```
+
 ---
 
 ## 3. System contracts
@@ -53,7 +65,7 @@ Full contracts with examples live in `contracts.md`. This is the summary the age
 
 ### 3.1 Input contract (source system)
 
-- **Source:** meeting transcript files, one JSON object per file. Synthetic data only.
+- **Source:** meeting transcript files, one JSON object per file. Committed files use synthetic data only; real Omi records stay in `input/private/`.
 - **Format:** UTF-8 JSON, read from a path given on the command line.
 
 | Field | Type | Required | Rule |
@@ -75,7 +87,7 @@ On failure, stop before the LLM call and return the error code with the field na
 | Field has the wrong type | `INPUT_INVALID_TYPE` |
 | Right type but breaks a rule above (empty transcript, bad date, line without a speaker label) | `INPUT_INVALID_VALUE` |
 
-**Future source:** an Omi webhook adapter will build this same record. Do not build it now (see §9).
+**Second source:** the Omi adapter builds this same record from an Omi conversation (§3.9). Its records still pass through this validation.
 
 ### 3.2 LLM contract
 
@@ -187,6 +199,34 @@ A missing environment variable, or a broken `people.json` or ledger → `CONFIG_
 
 Exit code `0` on success, `1` on any error, `2` on `DUPLICATE_SOURCE`.
 
+### 3.9 Omi source contract
+
+- **Source:** Omi's "conversation created" webhook (Developer Settings → Memory Creation Webhook), `POST` with a JSON body and `?uid=<omi user id>`.
+- **Auth:** Omi does not sign requests. The path must be exactly `/omi/<OMI_WEBHOOK_SECRET>` (compared in constant time); if `OMI_UID` is set, `uid` must match it. Anything else → `404`, as for any unknown page. The secret is never logged.
+- **Fields used:** `id`, `started_at` (else `created_at`), `transcript_segments[]` (`text`, `is_user`, `speaker_name`, `speakerId` or `speaker_id`, `speaker`), `structured.title`, `discarded`. Everything else is ignored.
+
+| Record field | Built from |
+|---|---|
+| `meeting_id` | `omi-` + `id`, characters outside `[A-Za-z0-9_-]` replaced by `-`, cut to 64 |
+| `started_at` | `started_at` (else `created_at`), converted to `OMI_TIMEZONE` so spoken times are local |
+| `transcript` | One `Speaker: text` line per turn; consecutive segments by the same speaker are joined; line breaks inside a segment become spaces |
+| speaker label | `is_user` → `OMI_USER_NAME`; else `speaker_name`; else `Speaker <speakerId + 1>`; else `Speaker <n + 1>` from `SPEAKER_n`; else `Unknown speaker`. Colons removed; a label not starting with a letter gets `Speaker ` in front |
+| `title` | `structured.title`, whitespace collapsed, cut to 200; left out if empty |
+| `participants` | Speaker labels in order of first appearance |
+
+| Case | Result | HTTP |
+|---|---|---|
+| Body not UTF-8 JSON, or not an object | `OMI_UNREADABLE` + evidence | 400 |
+| `id` or `transcript_segments` missing/wrong type, no usable `id` characters, no start time with a timezone | `OMI_MISSING_FIELD` + evidence | 400 |
+| `discarded` is `true` | skipped (`OMI_DISCARDED`) | 200 |
+| No segment with text | skipped (`OMI_NO_SPEECH`) | 200 |
+| Body over 1 MB / no `Content-Length` | refused | 413 / 411 |
+| Valid | record saved, queued | 200 `{"status": "queued"}` |
+
+- If Omi sends the same conversation again, the ledger (§3.6) makes it a `DUPLICATE_SOURCE`: no new cards.
+- `OMI_WEBHOOK_SECRET` (≥ 32 letters, digits, `-`, `_`), `OMI_USER_NAME` or `OMI_TIMEZONE` missing or invalid → `CONFIG_ERROR` at start-up.
+- For owners to resolve, the user's name (`OMI_USER_NAME`) and the people they talk to must be in `config/people.json`. Keep real names out of committed files.
+
 ---
 
 ## 4. Repository map
@@ -209,14 +249,17 @@ project-1-meeting-actions/
 │   ├── llm_transform.py      # build prompt, call LLM, return raw text
 │   ├── output_validation.py  # parse + validate LLM JSON, resolve owners/dates, build card payloads
 │   ├── trello_client.py      # POST cards, retries, error mapping
-│   └── integration.py        # CLI entry point; runs steps 1–8, ledger, writes evidence
+│   ├── integration.py        # CLI entry point; runs steps 1–8, ledger, writes evidence
+│   ├── omi_adapter.py        # Omi conversation → transcript record (§3.9); CLI for saved payloads
+│   └── omi_webhook.py        # webhook receiver: secret check, queue, one pipeline worker
 ├── examples/
 │   ├── input_valid.json
 │   ├── input_invalid.json    # missing transcript
 │   ├── input_invalid_type.json   # participants as a string
 │   ├── llm_response.json     # a real generated LLM result
 │   ├── llm_response_invalid.json # for tests
-│   └── output_record.json    # Trello response for one created card
+│   ├── output_record.json    # Trello response for one created card
+│   └── omi_conversation.json # synthetic Omi webhook payload
 ├── evidence/
 │   ├── processed.json        # duplicate ledger (git-ignored, created on first run)
 │   ├── processed.sample.json # committed example of the ledger, never read by the code
@@ -226,7 +269,9 @@ project-1-meeting-actions/
     ├── test_input_validation.py
     ├── test_output_validation.py
     ├── test_trello_client.py # uses a mocked HTTP layer, never the real API
-    └── test_integration.py   # end to end with a fake LLM + mocked Trello
+    ├── test_integration.py   # end to end with a fake LLM + mocked Trello
+    ├── test_omi_adapter.py   # Omi payload → record, skips and rejections
+    └── test_omi_webhook.py   # local HTTP server, fake LLM, mocked Trello
 ```
 
 `.gitignore` must contain these entries. Use `evidence/runs/*`, not `evidence/runs/`: Git cannot re-include `samples/` if the whole folder is ignored.
@@ -256,9 +301,16 @@ cp .env.example .env   # the human fills in values
 python -m src.integration examples/input_valid.json
 python -m src.integration examples/input_valid.json --dry-run   # LLM + validation, no Trello calls
 
+# Omi
+python -m src.omi_adapter <saved_omi_conversation.json>   # → input/private/omi/<meeting_id>.json
+python -m src.omi_webhook --dry-run                        # receive on 127.0.0.1:8787, no Trello calls
+python -m src.omi_webhook                                  # live: creates Trello cards
+
 # test
 pytest -q
 ```
+
+The webhook listens on `127.0.0.1` by default. Omi needs a public HTTPS address, so expose it through a tunnel (e.g. Cloudflare Tunnel); never open a router port. The server uses only the Python standard library.
 
 `--dry-run` runs steps 1 and 3–6 and writes an evidence file. It never reads or updates the ledger and never calls Trello.
 
@@ -301,6 +353,7 @@ If `meeting_id` is missing or invalid, use `unknown` in the file name. Never put
 
 - All credentials come from environment variables, loaded with `python-dotenv`:
   `OPENAI_API_KEY`, `LLM_MODEL`, `TRELLO_API_KEY`, `TRELLO_TOKEN`, `TRELLO_LIST_TODO_ID`, `TRELLO_LIST_REVIEW_ID`, `TRELLO_LIST_DECISIONS_ID`, `TRELLO_LABEL_MISSING_OWNER_ID`, `TRELLO_LABEL_MISSING_DUE_ID`.
+- Omi webhook: `OMI_WEBHOOK_SECRET` (a secret), `OMI_USER_NAME`, `OMI_TIMEZONE`, optional `OMI_UID`. The secret is part of the URL: never log the request path or put the full URL in docs, evidence or commits.
 - Never print, log, or write secrets to evidence files. Strip `key` and `token` from every logged URL and exception message (`requests` errors can include the full URL).
 - Never commit `.env`. `.env.example` contains names only, no values.
 - Never hard-code a key, token, board ID or list ID in source code or tests.
@@ -328,7 +381,7 @@ Do not build any of these, even if they seem helpful:
 - Agents, tool-calling loops, or an LLM that decides which step runs next
 - MCP servers or clients
 - RAG, embeddings, vector stores, or searching past meetings
-- The Omi webhook adapter, a web server, or any UI (planned for later; the input contract is designed so it can be added without other changes)
+- Any UI, or a web server beyond the Omi webhook receiver (§3.9)
 - Audio transcription
 - Updating or deleting existing Trello cards, assigning Trello members, or creating boards/lists from code
 - A second LLM call (e.g. summarising the meeting) or LLM retries on validation failure

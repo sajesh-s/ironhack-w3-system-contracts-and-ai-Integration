@@ -65,6 +65,39 @@ Exit codes: `0` success, `1` error, `2` meeting already processed. Every run wri
 
 To process the same meeting again, delete its cards in Trello and its entry in `evidence/processed.json`.
 
+## Omi webhook (second source)
+
+Omi can send each finished conversation here. The webhook turns it into the same transcript record and runs the same pipeline, so every rule above still applies.
+
+1. Add to `.env`:
+
+   | Variable | Value |
+   |---|---|
+   | `OMI_WEBHOOK_SECRET` | At least 32 random letters and digits, e.g. from `python -c "import secrets; print(secrets.token_urlsafe(32))"` |
+   | `OMI_USER_NAME` | Your name, used for your own lines (Omi marks them `is_user`) |
+   | `OMI_TIMEZONE` | Your IANA time zone, e.g. `Europe/Berlin`, so "tomorrow at 5pm" is local time |
+   | `OMI_UID` | Optional: your Omi user ID; other `uid` values are refused |
+
+2. Add your name and the people you talk to in `config/people.json` on your machine, so owners resolve. Do not commit real names.
+3. Try it without Omi or Trello:
+
+   ```bash
+   python -m src.omi_adapter examples/omi_conversation.json          # writes input/private/omi/omi-conv_7f3a9c21.json
+   python -m src.integration input/private/omi/omi-conv_7f3a9c21.json --dry-run
+   ```
+
+4. Start the receiver (`--dry-run` first, so nothing reaches Trello):
+
+   ```bash
+   python -m src.omi_webhook --dry-run      # listens on 127.0.0.1:8787
+   ```
+
+5. Give it a public HTTPS address with a tunnel, for example Cloudflare Tunnel, pointing at `http://127.0.0.1:8787`. Do not open a router port.
+6. In the Omi app: Settings → Developer Mode → Developer Settings → **Memory Creation Webhook** = `https://<your-host>/omi/<OMI_WEBHOOK_SECRET>`. Treat this URL like a password.
+7. When the dry runs look right, restart without `--dry-run`.
+
+Conversations are saved to `input/private/omi/` (git-ignored). Discarded or empty conversations are skipped. A conversation Omi sends twice creates no new cards.
+
 ## Files
 
 | Path | Purpose |
@@ -79,6 +112,9 @@ To process the same meeting again, delete its cards in Trello and its entry in `
 | `src/integration.py` | Runs the steps in order, keeps the ledger, writes evidence |
 | `examples/` | Valid and invalid example files |
 | `evidence/runs/samples/` | Saved evidence |
+| `src/omi_adapter.py` | Omi conversation → transcript record |
+| `src/omi_webhook.py` | Receives Omi webhooks, queues records, runs the pipeline |
+| `examples/omi_conversation.json` | Synthetic Omi webhook payload |
 | `tests/` | Offline tests |
 
 ## Failure handling
@@ -91,5 +127,7 @@ To process the same meeting again, delete its cards in Trello and its entry in `
 | LLM response misses a required field | `LLM_MISSING_FIELD` |
 | Trello is unavailable | `DEST_UNAVAILABLE` |
 | Meeting already processed | `DUPLICATE_SOURCE` |
+| Omi payload unreadable | `OMI_UNREADABLE` |
+| Omi payload missing a field | `OMI_MISSING_FIELD` |
 
 All other codes are in `contracts.md`.

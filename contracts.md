@@ -205,3 +205,45 @@ Rejected with `LLM_MISSING_FIELD`: the task has no `owner_spoken` key. An unknow
 ```
 
 Blocked before sending: the trace line is missing, so the card could not be linked to its meeting.
+
+## 4. Omi source contract
+
+**Source system:** Omi's "conversation created" webhook. **Receiver:** `src/omi_webhook.py`, path `/omi/<OMI_WEBHOOK_SECRET>`, optional `?uid=` check against `OMI_UID`.
+**Adapter:** `src/omi_adapter.py` turns the conversation into the input record of section 1. The record is then validated exactly like a file.
+
+| Record field | Built from |
+|---|---|
+| `meeting_id` | `omi-` + Omi `id`; characters outside `[A-Za-z0-9_-]` become `-`; max 64 |
+| `started_at` | `started_at` (else `created_at`), converted to `OMI_TIMEZONE` |
+| `transcript` | `Speaker: text` per turn; same-speaker segments joined |
+| speaker | `is_user` → `OMI_USER_NAME`; else `speaker_name`; else `Speaker <speakerId + 1>` |
+| `title` | `structured.title`, max 200 |
+| `participants` | Speakers in order of first appearance |
+
+| Case | Result | HTTP |
+|---|---|---|
+| Wrong path or `uid` | Not found | 404 |
+| Body not a UTF-8 JSON object | `OMI_UNREADABLE` | 400 |
+| `id`, `transcript_segments` or start time missing or unusable | `OMI_MISSING_FIELD` | 400 |
+| `discarded: true` | Skipped, `OMI_DISCARDED` | 200 |
+| No spoken text | Skipped, `OMI_NO_SPEECH` | 200 |
+| Body over 1 MB | Refused | 413 |
+| Valid | Saved to `input/private/omi/`, queued | 200 |
+
+A conversation sent twice is stopped by the ledger as `DUPLICATE_SOURCE`.
+
+### Example (`examples/omi_conversation.json`, synthetic)
+
+With `OMI_USER_NAME=Maya` and `OMI_TIMEZONE=Europe/Berlin`, the payload becomes:
+
+```json
+{
+  "meeting_id": "omi-conv_7f3a9c21",
+  "started_at": "2026-12-14T10:00:00+01:00",
+  "participants": ["Maya", "Daniel", "Speaker 3"],
+  "transcript": "Maya: Northwind Retail is still blocked. Their order exports have failed since the last release. Daniel, can you send them a status update by Wednesday?\nDaniel: Yes, no problem.\nSpeaker 3: I'll reproduce the export failure in staging tomorrow.",
+  "title": "Northwind Retail escalation call"
+}
+```
+
+"Speaker 3" is not in `config/people.json`, so that task goes to **Needs Review** with `missing-owner`.
