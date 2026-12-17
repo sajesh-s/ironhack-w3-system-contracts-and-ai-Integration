@@ -98,6 +98,20 @@ Omi can send each finished conversation here. The webhook turns it into the same
 
 Conversations are saved to `input/private/omi/` (git-ignored). Discarded or empty conversations are skipped. A conversation Omi sends twice creates no new cards.
 
+## Dashboard
+
+A local page for demos: it shows each meeting's transcript, the action items the LLM found and the Trello cards they became. Point at an item to light up the transcript line it was taken from.
+
+```bash
+python -m src.dashboard                                    # open http://127.0.0.1:8788
+python -m src.dashboard --public-url https://<your-host>   # also checks that the tunnel answers /health
+```
+
+- **Live feed:** every run, newest first, from `evidence/runs/`. A conversation Omi has just sent appears as "Received, waiting for the pipeline" and opens by itself. The header shows whether the Omi listener (port 8787) and the tunnel are up. Start `python -m src.omi_webhook` separately.
+- **Upload a transcript:** choose a JSON file (sent as it is, so a broken file shows its error code) or type a meeting. "Create Trello cards" is off by default: a dry run. Ticked, it is a normal live run with the ledger, so the same meeting ID cannot create cards twice.
+
+The dashboard listens on `127.0.0.1:8788` only; the tunnel points at port 8787, so it never exposes the dashboard. Uploads are saved to `input/private/uploads/` (git-ignored). It shows real Omi transcripts, so keep it on your own screen.
+
 ## Files
 
 | Path | Purpose |
@@ -115,6 +129,7 @@ Conversations are saved to `input/private/omi/` (git-ignored). Discarded or empt
 | `evidence/processed.sample.json` | Example of the duplicate ledger after the happy path; the code never reads it |
 | `src/omi_adapter.py` | Omi conversation → transcript record |
 | `src/omi_webhook.py` | Receives Omi webhooks, queues records, runs the pipeline |
+| `src/dashboard.py`, `src/dashboard.html` | Local demo dashboard: live feed and upload |
 | `examples/omi_conversation.json` | Synthetic Omi webhook payload |
 | `tests/` | Offline tests |
 

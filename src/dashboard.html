@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meeting notes to Trello</title>
+<style>
+  :root {
+    --paper: #F3F5F7;
+    --surface: #FFFFFF;
+    --ink: #1C2533;
+    --muted: #5E6B7D;
+    --rule: #D5DBE3;
+    --todo: #0E7C66;
+    --review: #A8620C;
+    --decisions: #4B4FC4;
+    --error: #B42318;
+    --marker: #FFE873;
+    --sans: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+    --serif: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.45 var(--sans); }
+  button, input, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--decisions); outline-offset: 2px; }
+  a { color: inherit; }
+
+  header {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px;
+    padding: 14px 24px; background: var(--surface); border-bottom: 1px solid var(--rule);
+  }
+  header h1 { margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -0.01em; }
+  .health { display: flex; gap: 18px; flex-wrap: wrap; color: var(--muted); font-size: 14px; }
+  .light { display: inline-flex; align-items: center; gap: 7px; }
+  .light::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--rule); }
+  .light.ok::before { background: var(--todo); box-shadow: 0 0 0 3px rgb(14 124 102 / 0.18); }
+  .light.down::before { background: var(--error); }
+  nav { margin-left: auto; display: flex; gap: 4px; }
+  nav button {
+    border: 0; background: none; padding: 7px 14px; border-radius: 6px; cursor: pointer; color: var(--muted);
+  }
+  nav button[aria-selected="true"] { background: var(--ink); color: var(--surface); }
+
+  .layout { display: grid; grid-template-columns: 320px minmax(0, 1fr); min-height: calc(100vh - 58px); }
+  aside { border-right: 1px solid var(--rule); background: var(--surface); overflow-y: auto; max-height: calc(100vh - 58px); }
+  main { padding: 22px 26px 40px; min-width: 0; }
+
+  .follow { display: flex; align-items: center; gap: 8px; padding: 12px 18px; color: var(--muted); font-size: 14px;
+            border-bottom: 1px solid var(--rule); }
+  .runs { list-style: none; margin: 0; padding: 0; }
+  .runs button {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; width: 100%; text-align: left;
+    padding: 11px 18px; border: 0; border-bottom: 1px solid var(--rule); background: none; cursor: pointer;
+  }
+  .runs button:hover { background: var(--paper); }
+  .runs button[aria-current="true"] { background: var(--paper); box-shadow: inset 3px 0 0 var(--ink); }
+  .runs .title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .runs .when { color: var(--muted); font-size: 13px; }
+  .runs .result { grid-column: 1 / -1; font-size: 13px; color: var(--muted); }
+  .runs .result.bad { color: var(--error); }
+  .runs .fresh { animation: arrive 2.4s ease-out; }
+  @keyframes arrive { from { background: var(--marker); } to { background: transparent; } }
+  .source { font-size: 12px; padding: 1px 7px; border-radius: 10px; border: 1px solid var(--rule); color: var(--muted); }
+
+  .empty { color: var(--muted); max-width: 52ch; margin-top: 12vh; }
+  .empty h2 { color: var(--ink); font-size: 22px; margin: 0 0 6px; }
+
+  .run-head h2 { margin: 0 0 4px; font-size: 24px; font-weight: 600; letter-spacing: -0.015em; }
+  .meta { color: var(--muted); font-size: 14px; }
+  .verdict { margin: 14px 0 20px; padding: 10px 14px; border-radius: 6px; background: var(--surface);
+             border-left: 4px solid var(--todo); }
+  .verdict.bad { border-left-color: var(--error); }
+  .verdict.wait { border-left-color: var(--review); }
+  .verdict code { font-weight: 600; }
+
+  .flow { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 0.8fr); gap: 18px; }
+  .flow section { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; min-width: 0; }
+  .flow h3 { margin: 0; padding: 11px 16px; font-size: 15px; font-weight: 600; border-bottom: 1px solid var(--rule);
+             display: flex; justify-content: space-between; }
+  .flow h3 span { color: var(--muted); font-weight: 400; }
+  .pane { padding: 6px 0; max-height: 62vh; overflow-y: auto; }
+
+  .line { display: grid; grid-template-columns: 9ch 1fr; gap: 10px; padding: 5px 16px;
+          border-left: 3px solid transparent; transition: background 0.15s; }
+  .line .who { color: var(--muted); font-size: 13px; padding-top: 2px; overflow-wrap: anywhere; }
+  .line .said { font-family: var(--serif); font-size: 16px; line-height: 1.55; }
+  .line.quoted { border-left-color: var(--rule); }
+  .line.quoted.todo { border-left-color: var(--todo); }
+  .line.quoted.review { border-left-color: var(--review); }
+  .line.quoted.decisions { border-left-color: var(--decisions); }
+  .line mark { background: none; }
+  .line.lit { background: #FFFBE0; }
+  .line.lit mark { background: var(--marker); }
+
+  .item { margin: 8px 12px; padding: 10px 12px; border: 1px solid var(--rule); border-radius: 6px;
+          border-left: 4px solid var(--rule); cursor: default; }
+  .item.todo { border-left-color: var(--todo); }
+  .item.review { border-left-color: var(--review); }
+  .item.decisions { border-left-color: var(--decisions); }
+  .item.lit { background: #FFFBE0; }
+  .item .name { font-weight: 600; }
+  .item dl { display: grid; grid-template-columns: auto 1fr; gap: 1px 10px; margin: 6px 0 0; font-size: 14px; }
+  .item dt { color: var(--muted); }
+  .item dd { margin: 0; }
+  .missing { color: var(--review); }
+  .list-name { font-size: 13px; }
+  .list-name.todo { color: var(--todo); }
+  .list-name.review { color: var(--review); }
+  .list-name.decisions { color: var(--decisions); }
+
+  .card { display: block; margin: 8px 12px; padding: 9px 12px; border-radius: 6px; text-decoration: none;
+          background: var(--paper); border: 1px solid transparent; }
+  .card:hover { border-color: var(--ink); }
+  .card.lit { background: #FFFBE0; }
+  .card .name { font-weight: 600; display: block; }
+  .note { padding: 10px 16px; color: var(--muted); font-size: 14px; }
+
+  form { padding: 18px; display: grid; gap: 14px; }
+  form h2 { margin: 0; font-size: 18px; }
+  label { display: grid; gap: 4px; font-size: 14px; color: var(--muted); }
+  input[type="text"], input[type="datetime-local"], textarea {
+    width: 100%; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); color: var(--ink);
+  }
+  textarea { min-height: 260px; resize: vertical; font-family: var(--serif); font-size: 15px; line-height: 1.5; }
+  .hint { font-size: 13px; color: var(--muted); margin: 0; }
+  .file-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 14px; }
+  .file-row .chosen { color: var(--ink); font-weight: 600; }
+  .check { display: flex; gap: 8px; align-items: center; color: var(--ink); }
+  .primary { padding: 10px 16px; border: 0; border-radius: 6px; background: var(--ink); color: var(--surface);
+             font-weight: 600; cursor: pointer; }
+  .primary[disabled] { opacity: 0.55; cursor: progress; }
+  .secondary { padding: 5px 10px; border: 1px solid var(--rule); background: var(--surface); border-radius: 6px; cursor: pointer; }
+  fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 14px; }
+  fieldset[disabled] { opacity: 0.45; }
+
+  @media (max-width: 1100px) { .flow { grid-template-columns: 1fr 1fr; } .flow section:first-child { grid-column: 1 / -1; } }
+  @media (max-width: 760px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    aside { max-height: 45vh; border-right: 0; border-bottom: 1px solid var(--rule); }
+    .flow { grid-template-columns: 1fr; }
+    nav { margin-left: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Meeting notes to Trello</h1>
+  <div class="health" aria-live="polite">
+    <span id="hook" class="light">Omi listener</span>
+    <span id="public" class="light" hidden>Public address</span>
+  </div>
+  <nav role="tablist">
+    <button role="tab" id="tab-feed" aria-selected="true">Live feed</button>
+    <button role="tab" id="tab-upload" aria-selected="false">Upload a transcript</button>
+  </nav>
+</header>
+
+<div class="layout">
+  <aside>
+    <div id="feed">
+      <label class="follow"><input type="checkbox" id="follow" checked> Open new Omi conversations as they arrive</label>
+      <ul class="runs" id="runs" aria-label="Runs, newest first"></ul>
+    </div>
+
+    <form id="upload" hidden>
+      <h2>Upload a transcript</h2>
+      <div class="file-row">
+        <input type="file" id="file" accept=".json,application/json" hidden>
+        <button type="button" class="secondary" id="pick">Choose a JSON file</button>
+        <span id="chosen" class="chosen"></span>
+        <button type="button" class="secondary" id="clear" hidden>Clear file</button>
+      </div>
+      <p class="hint">A file is sent exactly as it is, so a broken file shows its validation error. Or type the meeting below.</p>
+      <fieldset id="fields">
+        <label>Title <input type="text" id="title" value="Manual demo meeting"></label>
+        <label>Meeting ID <input type="text" id="meeting" pattern="[A-Za-z0-9_\-]{3,64}"></label>
+        <label>Started at <input type="datetime-local" id="started"></label>
+        <label>Transcript, one "Speaker: text" line per turn
+          <textarea id="transcript" spellcheck="false">Maya: The checkout page times out for some customers since Monday.
+Daniel: I'll look at the server logs tomorrow.
+Maya: Priya, can you write the customer update by Friday?
+Maya: Someone should check the payment provider status page by Thursday.
+Maya: We've decided to pause the checkout redesign until the timeouts are fixed.</textarea>
+        </label>
+      </fieldset>
+      <label class="check"><input type="checkbox" id="live"> Create Trello cards</label>
+      <p class="hint" id="live-hint">Off: the LLM finds the items and nothing is sent to Trello.</p>
+      <button class="primary" id="go" type="submit">Find action items</button>
+    </form>
+  </aside>
+
+  <main id="main" aria-live="polite"></main>
+</div>
+
+<script>
+const LISTS = { todo: "To do", review: "Needs review", decisions: "Decisions" };
+const SOURCES = { omi: "Omi", upload: "Upload", file: "File" };
+const $ = (id) => document.getElementById(id);
+const esc = (text) => String(text ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const norm = (text) => String(text ?? "").replace(/\s+/g, " ").trim().toLowerCase();
+
+let runs = [], selected = null, known = null, view = "feed";
+
+async function getJSON(url, options) {
+  const response = await fetch(url, options);
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(body.error || `HTTP ${response.status}`);
+  return body;
+}
+
+function when(iso) {
+  if (!iso) return "";
+  const date = new Date(iso);
+  const today = new Date().toDateString() === date.toDateString();
+  return date.toLocaleString(undefined, today ? { hour: "2-digit", minute: "2-digit", second: "2-digit" }
+                                               : { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+}
+
+function due(iso) {
+  // Keep the meeting's own timezone: read the parts as written instead of converting.
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(iso || "");
+  if (!m) return iso;
+  const day = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  return `${day.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" })}, ${m[4]}:${m[5]}`;
+}
+
+function outcome(run) {
+  if (run.status === "waiting") return { text: "Received, waiting for the pipeline", bad: false };
+  if (run.status === "success") {
+    if (!run.items) return { text: "No action items found", bad: false };
+    if (run.dry_run) return { text: `Dry run: ${run.items} item${run.items === 1 ? "" : "s"}, nothing sent`, bad: false };
+    return { text: `${run.cards} card${run.cards === 1 ? "" : "s"} created`, bad: false };
+  }
+  if (run.error_code === "DUPLICATE_SOURCE") return { text: "Already processed, no new cards", bad: false };
+  return { text: run.error_code || "Stopped", bad: true };
+}
+
+// ---- listener health ----------------------------------------------------------------
+async function refreshStatus() {
+  try {
+    const s = await getJSON("/api/status");
+    $("hook").className = `light ${s.webhook}`;
+    $("hook").textContent = s.webhook === "ok" ? `Omi listener running on port ${s.webhook_port}` : `Omi listener not running (port ${s.webhook_port})`;
+    if (s.public_url) {
+      $("public").hidden = false;
+      $("public").className = `light ${s.public}`;
+      $("public").textContent = `${new URL(s.public_url).host} ${s.public === "ok" ? "reachable" : "unreachable"}`;
+    }
+  } catch { $("hook").className = "light down"; $("hook").textContent = "Dashboard lost its connection"; }
+}
+
+// ---- feed ---------------------------------------------------------------------------
+function runKey(run) { return run.id || `waiting:${run.meeting_id}`; }
+
+async function refreshRuns() {
+  let latest;
+  try { latest = (await getJSON("/api/runs")).runs; } catch { return; }
+  const keys = new Set(latest.map(runKey));
+  const fresh = known ? latest.filter((run) => !known.has(runKey(run))) : [];
+  known = keys;
+  runs = latest;
+  drawRuns(new Set(fresh.map(runKey)));
+  const arrival = fresh.find((run) => run.source === "omi");
+  if (arrival && $("follow").checked && view === "feed") return open(arrival);
+  if (selected && selected.status === "waiting") {
+    // The pipeline finished the conversation we are watching: show its result.
+    const done = latest.find((run) => run.id && run.meeting_id === selected.meeting_id);
+    const stillWaiting = latest.some((run) => run.status === "waiting" && run.meeting_id === selected.meeting_id);
+    if (done && !stillWaiting) open(done);
+  }
+}
+
+function drawRuns(fresh = new Set()) {
+  const list = $("runs");
+  if (!runs.length) {
+    list.innerHTML = `<li class="note">No runs yet. Talk to Omi, or upload a transcript.</li>`;
+    return;
+  }
+  list.innerHTML = runs.map((run, index) => {
+    const result = outcome(run);
+    const current = selected && runKey(selected) === runKey(run);
+    return `<li><button data-index="${index}" ${current ? 'aria-current="true"' : ""} class="${fresh.has(runKey(run)) ? "fresh" : ""}">
+      <span class="title">${esc(run.title || run.meeting_id || "Untitled")}</span>
+      <span class="when">${esc(when(run.time))}</span>
+      <span class="result ${result.bad ? "bad" : ""}"><span class="source">${SOURCES[run.source]}</span> ${esc(result.text)}</span>
+    </button></li>`;
+  }).join("");
+}
+
+$("runs").addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-index]");
+  if (button) open(runs[+button.dataset.index]);
+});
+
+async function open(run) {
+  selected = run;
+  drawRuns();
+  if (!run.id) return drawRun(run);  // still waiting: the summary already holds the transcript
+  try { drawRun(await getJSON(`/api/runs/${encodeURIComponent(run.id)}`)); }
+  catch (error) { $("main").innerHTML = `<p class="verdict bad">Could not open this run: ${esc(error.message)}</p>`; }
+}
+
+// ---- one run: transcript, items, cards ---------------------------------------------
+function verdict(run) {
+  if (run.status === "waiting") return `<div class="verdict wait">Received from Omi. The pipeline is working on it; this page updates by itself.</div>`;
+  if (run.status === "success" && run.dry_run) return `<div class="verdict">Dry run: ${run.items.length} items found and validated. Nothing was sent to Trello.</div>`;
+  if (run.status === "success") return `<div class="verdict">${run.cards.length} cards created in Trello.</div>`;
+  if (run.error_code === "DUPLICATE_SOURCE") return `<div class="verdict wait">This meeting was already processed, so no new cards were made${run.from_earlier_run ? ". Below are the items and cards from the first run" : ""}.</div>`;
+  return `<div class="verdict bad"><code>${esc(run.error_code || "ERROR")}</code> ${esc((run.error || "").replace(/^ERROR \w+: /, ""))}</div>`;
+}
+
+function drawRun(run) {
+  const items = run.items || [], cards = run.cards || [], lines = run.transcript || [];
+  const quoted = lines.map(() => null);
+  items.forEach((item, index) => {
+    const quote = norm(item.source_quote);
+    const at = lines.findIndex((line) => quote && norm(line.text).includes(quote));
+    item.line = at;
+    if (at >= 0 && quoted[at] === null) quoted[at] = index;
+  });
+
+  const transcript = lines.length ? lines.map((line, i) => {
+    const owner = quoted[i] === null ? null : items[quoted[i]];
+    let said = esc(line.text);
+    if (owner) {
+      // Mark the quote when its spacing matches exactly; otherwise mark the whole line.
+      const exact = line.text.toLowerCase().indexOf(owner.source_quote.toLowerCase());
+      said = exact >= 0
+        ? esc(line.text.slice(0, exact)) + `<mark>${esc(line.text.slice(exact, exact + owner.source_quote.length))}</mark>` + esc(line.text.slice(exact + owner.source_quote.length))
+        : `<mark>${said}</mark>`;
+    }
+    return `<div class="line ${owner ? `quoted ${owner.list}` : ""}" id="line-${i}">
+      <span class="who">${esc(line.speaker || "")}</span><span class="said">${said}</span></div>`;
+  }).join("") : `<p class="note">The transcript is not in this run's evidence.</p>`;
+
+  const itemHTML = items.length ? items.map((item, index) => {
+    const isTask = item.list !== "decisions";
+    const owner = item.owner ? esc(item.owner) : `<span class="missing">Missing, needs review</span>`;
+    const date = item.due ? esc(due(item.due)) : `<span class="missing">Missing, needs review</span>`;
+    return `<div class="item ${item.list}" tabindex="0" data-item="${index}">
+      <div class="name">${esc(item.name)}</div>
+      <dl>
+        ${isTask ? `<dt>Owner</dt><dd>${owner}</dd><dt>Due</dt><dd>${date}</dd>` : ""}
+        <dt>List</dt><dd><span class="list-name ${item.list}">${LISTS[item.list] || esc(item.list)}</span></dd>
+      </dl></div>`;
+  }).join("") : `<p class="note">${run.status === "waiting" ? "Not extracted yet." : run.status === "success" ? "The LLM found no decisions or tasks." : "No items: the run stopped before this step."}</p>`;
+
+  const cardHTML = cards.length ? cards.map((card) => {
+    const index = items.findIndex((item) => item.key === card.key);
+    return `<a class="card" href="${esc(card.url)}" target="_blank" rel="noopener" data-item="${index}">
+      <span class="name">${esc(card.name || card.key)}</span>
+      <span class="list-name ${card.list || ""}">${LISTS[card.list] || ""}</span></a>`;
+  }).join("") : `<p class="note">${run.dry_run ? "Dry run: no cards." : run.status === "waiting" ? "None yet." : "No cards were created."}</p>`;
+
+  const source = SOURCES[run.source] || "";
+  $("main").innerHTML = `
+    <div class="run-head">
+      <h2>${esc(run.title || run.meeting_id || "Untitled meeting")}</h2>
+      <div class="meta">${esc([source, when(run.time), run.meeting_id, run.participants?.length ? `with ${run.participants.join(", ")}` : ""].filter(Boolean).join(", "))}</div>
+    </div>
+    ${verdict(run)}
+    ${(run.warnings || []).map((w) => `<p class="note">Warning: ${esc(w)}</p>`).join("")}
+    <div class="flow">
+      <section><h3>Transcript <span>${lines.length} lines</span></h3><div class="pane" id="pane-lines">${transcript}</div></section>
+      <section><h3>Action items <span>${items.length}</span></h3><div class="pane">${itemHTML}</div></section>
+      <section><h3>Trello cards <span>${cards.length}</span></h3><div class="pane">${cardHTML}</div></section>
+    </div>`;
+
+  // Point at an item or a card: light up the transcript line it was taken from.
+  const light = (index) => {
+    document.querySelectorAll(".lit").forEach((el) => el.classList.remove("lit"));
+    if (index < 0 || !items[index]) return;
+    document.querySelectorAll(`[data-item="${index}"]`).forEach((el) => el.classList.add("lit"));
+    const line = $(`line-${items[index].line}`);
+    if (line) {
+      line.classList.add("lit");
+      const pane = $("pane-lines");
+      if (line.offsetTop < pane.scrollTop || line.offsetTop > pane.scrollTop + pane.clientHeight - 40) {
+        pane.scrollTo({ top: line.offsetTop - 40, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      }
+    }
+  };
+  document.querySelectorAll("[data-item]").forEach((el) => {
+    const index = +el.dataset.item;
+    el.addEventListener("mouseenter", () => light(index));
+    el.addEventListener("focus", () => light(index));
+  });
+}
+
+function emptyMain() {
+  $("main").innerHTML = view === "feed"
+    ? `<div class="empty"><h2>Pick a run</h2><p>Each run shows the transcript, the action items the LLM found, and the Trello cards made from them. Point at an item to see the line it was taken from.</p></div>`
+    : `<div class="empty"><h2>Upload a transcript</h2><p>The result appears here: the transcript, the action items, and any Trello cards.</p></div>`;
+}
+
+// ---- tabs ---------------------------------------------------------------------------
+function show(next) {
+  view = next;
+  $("tab-feed").setAttribute("aria-selected", next === "feed");
+  $("tab-upload").setAttribute("aria-selected", next === "upload");
+  $("feed").hidden = next !== "feed";
+  $("upload").hidden = next !== "upload";
+  selected = null;
+  drawRuns();
+  emptyMain();
+}
+$("tab-feed").onclick = () => show("feed");
+$("tab-upload").onclick = () => show("upload");
+
+// ---- upload -------------------------------------------------------------------------
+let fileText = null;
+const pad = (n) => String(n).padStart(2, "0");
+function localNow() {
+  const d = new Date();
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+function withOffset(local) {
+  const minutes = -new Date(local).getTimezoneOffset();
+  const sign = minutes >= 0 ? "+" : "-";
+  return `${local}:00${sign}${pad(Math.floor(Math.abs(minutes) / 60))}:${pad(Math.abs(minutes) % 60)}`;
+}
+$("started").value = localNow();
+$("meeting").value = `manual-${localNow().replace(/[-:]/g, "").replace("T", "-")}`;
+
+$("pick").onclick = () => $("file").click();
+$("file").onchange = async () => {
+  const file = $("file").files[0];
+  if (!file) return;
+  fileText = await file.text();
+  $("chosen").textContent = file.name;
+  $("clear").hidden = false;
+  $("fields").disabled = true;
+};
+$("clear").onclick = () => {
+  fileText = null; $("file").value = ""; $("chosen").textContent = "";
+  $("clear").hidden = true; $("fields").disabled = false;
+};
+$("live").onchange = () => {
+  const live = $("live").checked;
+  $("go").textContent = live ? "Find action items and create cards" : "Find action items";
+  $("live-hint").textContent = live
+    ? "On: cards go to your Trello board and the meeting is recorded, so the same meeting ID cannot run twice."
+    : "Off: the LLM finds the items and nothing is sent to Trello.";
+};
+
+$("upload").onsubmit = async (event) => {
+  event.preventDefault();
+  const record = fileText ?? JSON.stringify({
+    meeting_id: $("meeting").value.trim(),
+    started_at: withOffset($("started").value),
+    title: $("title").value.trim() || undefined,
+    transcript: $("transcript").value,
+  }, null, 2);
+  $("go").disabled = true;
+  const label = $("go").textContent;
+  $("go").textContent = "Working: calling the LLM…";
+  $("main").innerHTML = `<div class="verdict wait">Running the pipeline. The LLM call usually takes a few seconds.</div>`;
+  try {
+    const result = await getJSON("/api/upload", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ record, live: $("live").checked }),
+    });
+    if (result.run) drawRun(result.run);
+    else $("main").innerHTML = `<div class="verdict bad">The run finished (exit code ${result.exit_code}) but wrote no evidence.</div>`;
+    if (!fileText) $("meeting").value = `manual-${localNow().replace(/[-:]/g, "").replace("T", "-")}-${pad(new Date().getSeconds())}`;
+    refreshRuns();
+  } catch (error) {
+    $("main").innerHTML = `<div class="verdict bad">The upload failed: ${esc(error.message)}</div>`;
+  } finally {
+    $("go").disabled = false;
+    $("go").textContent = label;
+  }
+};
+
+// ---- start --------------------------------------------------------------------------
+if (location.hash === "#upload") show("upload"); else emptyMain();
+refreshStatus();
+refreshRuns().then(() => {
+  // A link such as /#20261215-122208_escalation-2026-12-14 opens that run.
+  const wanted = runs.find((run) => run.id && run.id === decodeURIComponent(location.hash.slice(1)));
+  if (wanted) open(wanted);
+});
+setInterval(refreshStatus, 10000);
+setInterval(refreshRuns, 3000);
+</script>
+</body>
+</html>

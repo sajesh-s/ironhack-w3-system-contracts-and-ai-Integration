@@ -57,6 +57,21 @@ Omi POST /omi/<secret>?uid=…  (omi_webhook.py)
   → one worker thread runs steps 1–8 on each saved record, one at a time
 ```
 
+### Demo dashboard
+
+A local page for watching and demonstrating the pipeline. It never changes steps 1–8.
+
+```
+python -m src.dashboard  →  http://127.0.0.1:8788  (dashboard.py + dashboard.html, standard library only)
+  Live feed: reads evidence/runs/, input/private/omi/ and the ledger (read only)
+             → shows each run's transcript, action items and Trello cards, and the webhook's /health
+  Upload:    saves the file as input/private/uploads/upload-<time>.json (a name the code chooses)
+             → integration.run(), dry run unless "Create Trello cards" is ticked
+```
+
+- Listens on `127.0.0.1` only, on a different port from the webhook, so the tunnel never reaches it. Refuses any other `Host`, any foreign `Origin`, and non-JSON uploads.
+- Uploads run one at a time. The dashboard does not extract, validate or resolve anything itself.
+
 ---
 
 ## 3. System contracts
@@ -251,7 +266,9 @@ project-1-meeting-actions/
 │   ├── trello_client.py      # POST cards, retries, error mapping
 │   ├── integration.py        # CLI entry point; runs steps 1–8, ledger, writes evidence
 │   ├── omi_adapter.py        # Omi conversation → transcript record (§3.9); CLI for saved payloads
-│   └── omi_webhook.py        # webhook receiver: secret check, queue, one pipeline worker
+│   ├── omi_webhook.py        # webhook receiver: secret check, queue, one pipeline worker
+│   ├── dashboard.py          # local demo dashboard: live feed + upload (§2)
+│   └── dashboard.html        # the dashboard page, no build step
 ├── examples/
 │   ├── input_valid.json
 │   ├── input_invalid.json    # missing transcript
@@ -271,7 +288,8 @@ project-1-meeting-actions/
     ├── test_trello_client.py # uses a mocked HTTP layer, never the real API
     ├── test_integration.py   # end to end with a fake LLM + mocked Trello
     ├── test_omi_adapter.py   # Omi payload → record, skips and rejections
-    └── test_omi_webhook.py   # local HTTP server, fake LLM, mocked Trello
+    ├── test_omi_webhook.py   # local HTTP server, fake LLM, mocked Trello
+    └── test_dashboard.py     # local HTTP server, fake LLM, mocked Trello
 ```
 
 `.gitignore` must contain these entries. Use `evidence/runs/*`, not `evidence/runs/`: Git cannot re-include `samples/` if the whole folder is ignored.
@@ -305,6 +323,9 @@ python -m src.integration examples/input_valid.json --dry-run   # LLM + validati
 python -m src.omi_adapter <saved_omi_conversation.json>   # → input/private/omi/<meeting_id>.json
 python -m src.omi_webhook --dry-run                        # receive on 127.0.0.1:8787, no Trello calls
 python -m src.omi_webhook                                  # live: creates Trello cards
+
+# dashboard (local only)
+python -m src.dashboard --public-url https://<tunnel-host>  # http://127.0.0.1:8788
 
 # test
 pytest -q
@@ -381,7 +402,7 @@ Do not build any of these, even if they seem helpful:
 - Agents, tool-calling loops, or an LLM that decides which step runs next
 - MCP servers or clients
 - RAG, embeddings, vector stores, or searching past meetings
-- Any UI, or a web server beyond the Omi webhook receiver (§3.9)
+- Any UI or web server beyond the Omi webhook receiver (§3.9) and the local demo dashboard (§2); the dashboard stays local, read-only apart from uploads, and never gets its own pipeline logic
 - Audio transcription
 - Updating or deleting existing Trello cards, assigning Trello members, or creating boards/lists from code
 - A second LLM call (e.g. summarising the meeting) or LLM retries on validation failure
