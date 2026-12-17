@@ -61,6 +61,8 @@ python -m src.integration examples/input_invalid.json           # failure: missi
 pytest -q                                                       # tests, no network or keys needed
 ```
 
+The bundled happy-path transcript is dated 21 December 2026, so its example deadlines resolve to 22–24 December 2026. The saved sample evidence below records an earlier run dated 14 December 2026; its card due dates are historical.
+
 Exit codes: `0` success, `1` error, `2` meeting already processed. Every run writes a file to `evidence/runs/`.
 
 To process the same meeting again, delete its cards in Trello and its entry in `evidence/processed.json`.

@@ -95,9 +95,9 @@ def test_happy_path_puts_five_cards_in_the_right_lists(trello, llm, run):
     assert [card["idList"] for card in trello.cards] == ["todo", "todo", "review", "review", "decisions"]
     assert [card.get("idLabels") for card in trello.cards] == [None, None, ["missing-owner"], ["missing-due-date"], None]
     assert trello.cards[1]["desc"].startswith("Owner: Priya Nair")
-    assert all(card["desc"].splitlines()[-1].startswith("source: escalation-2026-12-14 / ") for card in trello.cards)
+    assert all(card["desc"].splitlines()[-1].startswith("source: escalation-demo-2026-12-21 / ") for card in trello.cards)
     assert "secret-" not in json.dumps(evidence)
-    assert "escalation-2026-12-14" not in json.dumps(llm.calls)  # meeting_id stays out of the prompt
+    assert "escalation-demo-2026-12-21" not in json.dumps(llm.calls)  # meeting_id stays out of the prompt
 
 
 def test_duplicate_meeting_creates_nothing(trello, llm, run):
@@ -147,7 +147,7 @@ def test_dry_run_leaves_ledger_and_trello_alone(trello, llm, run):
 def test_meeting_without_items_is_complete(trello, llm, run):
     llm.reply = '{"decisions": [], "tasks": []}'
     assert run()[0] == 0
-    assert json.loads(run.ledger.read_text())["escalation-2026-12-14"]["status"] == "complete"
+    assert json.loads(run.ledger.read_text())["escalation-demo-2026-12-21"]["status"] == "complete"
 
 
 def test_invalid_meeting_id_is_not_used_in_the_file_name(trello, llm, run, tmp_path):
