@@ -280,6 +280,8 @@ project-1-meeting-actions/
 ├── evidence/
 │   ├── processed.json        # duplicate ledger (git-ignored, created on first run)
 │   ├── processed.sample.json # committed example of the ledger, never read by the code
+│   ├── pytest_output.txt     # saved `pytest -v` output, no local paths
+│   ├── screenshots/          # dashboard and Trello board screenshots, synthetic data only
 │   └── runs/                 # one JSON file per run (git-ignored except samples/)
 │       └── samples/          # committed evidence: 1 success, 2+ failures
 └── tests/

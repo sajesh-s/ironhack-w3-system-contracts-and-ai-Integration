@@ -126,6 +126,7 @@ The dashboard listens on `127.0.0.1:8788` only; the tunnel points at port 8787, 
 | `src/integration.py` | Runs the steps in order, keeps the ledger, writes evidence |
 | `examples/` | Valid and invalid example files |
 | `evidence/runs/samples/` | Saved evidence |
+| `evidence/pytest_output.txt`, `evidence/screenshots/` | Saved test output and screenshots |
 | `evidence/processed.sample.json` | Example of the duplicate ledger after the happy path; the code never reads it |
 | `src/omi_adapter.py` | Omi conversation → transcript record |
 | `src/omi_webhook.py` | Receives Omi webhooks, queues records, runs the pipeline |
@@ -163,3 +164,48 @@ Every run writes a record to `evidence/runs/` (git-ignored). These copies in `ev
 | `dest_unavailable.json` | `DEST_UNAVAILABLE` | Real pipeline, mocked Trello answering HTTP 503: 3 POSTs, with a trace-line lookup before each retry |
 
 The last three use fake settings, so they contain no real keys or board IDs. Their LLM and Trello calls were simulated, the same way the tests do it.
+
+## Proof of a real run
+
+On 15 December 2026, `python -m src.integration examples/input_valid.json` ran against gpt-4o-mini and a real Trello board. The transcript is synthetic.
+
+| What | File |
+|---|---|
+| The LLM's raw answer, unedited. It contains no secrets because the transcript is synthetic | [`examples/llm_response.json`](examples/llm_response.json) |
+| The run's evidence: input check, fields sent to the LLM, raw answer, validation, resolved items, every Trello request and response (no key or token) | [`evidence/runs/samples/success_happy_path.json`](evidence/runs/samples/success_happy_path.json) |
+| Trello's response for one created card (task 3, with the `missing-owner` label) | [`examples/output_record.json`](examples/output_record.json) |
+| The second run of the same command: `DUPLICATE_SOURCE`, no new cards | [`evidence/runs/samples/duplicate_source.json`](evidence/runs/samples/duplicate_source.json) |
+
+The dashboard view of that run: transcript, the five items the LLM found, and the five cards created from them.
+
+![Dashboard showing the transcript, action items and Trello cards of the happy-path run](evidence/screenshots/dashboard_happy_path.png)
+
+## Success criteria and results
+
+| Success criterion | Result | Proof |
+|---|---|---|
+| Tests pass with no network access | 145 passed | [`evidence/pytest_output.txt`](evidence/pytest_output.txt) |
+| The happy path creates cards in the right lists, each with a trace line | 5 cards: 2 in To do, 2 in Needs review, 1 in Decisions; every description ends with `source: escalation-2026-12-14 / …` | `success_happy_path.json` |
+| A missing owner is never guessed | "Someone should check…" → owner missing, `missing-owner` label, Needs review | `success_happy_path.json`, task 3 |
+| A vague due date is never guessed | "next week" → due date missing, `missing-due-date` label, Needs review | `success_happy_path.json`, task 4 |
+| "I'll do it" makes the speaker the owner | "I'll reproduce…" said by Priya → owner Priya Nair | `success_happy_path.json`, task 2 |
+| Dates are worked out by code from the meeting date | "by Wednesday" → Wed 16 Dec 17:00, "tomorrow" → Tue 15 Dec 17:00 (meeting on Mon 14 Dec) | `success_happy_path.json` |
+| Each failure stops with its error code and leaves evidence | `INPUT_MISSING_FIELD`, `INPUT_INVALID_TYPE`, `LLM_INVALID_JSON`, `LLM_MISSING_FIELD`, `DEST_UNAVAILABLE`, `DUPLICATE_SOURCE` | `evidence/runs/samples/` |
+| No invalid result ever reaches Trello | Every LLM failure test asserts that no card was sent | `test_invalid_llm_result_never_reaches_trello` |
+| A half-finished run resumes without duplicates | Failure on card 3 of 5, rerun → 5 cards in total, no second LLM call | `test_failure_on_card_three_then_rerun_resumes` |
+| A timeout after Trello saved the card makes no duplicate | The trace-line lookup finds the card before retrying | `test_timeout_after_trello_saved_the_card_makes_no_duplicate` |
+| A fresh clone runs with only the setup commands | Clean install, 145 passed, dry run of `input_valid.json` succeeded, first run not a duplicate | Checked on 16 Dec |
+
+**Found on real data.** With real Omi conversations, gpt-4o-mini once returned the text `"null"` instead of JSON `null` for a missing owner. Output validation rejected the whole answer with `LLM_UNGROUNDED_VALUE`, so nothing reached Trello. The cause was the prompt's example, which showed `"... or null"` in quotes; after fixing the example, the same conversations passed. Those runs' evidence stays private because it contains a real conversation.
+
+## Test output
+
+```text
+$ pytest -q
+........................................................................ [ 49%]
+........................................................................ [ 99%]
+.                                                                        [100%]
+145 passed in 15.27s
+```
+
+The full list of tests is in [`evidence/pytest_output.txt`](evidence/pytest_output.txt).
