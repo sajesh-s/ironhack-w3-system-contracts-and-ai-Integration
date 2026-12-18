@@ -284,6 +284,8 @@ project-1-meeting-actions/
 │   ├── screenshots/          # dashboard and Trello board screenshots, synthetic data only
 │   └── runs/                 # one JSON file per run (git-ignored except samples/)
 │       └── samples/          # committed evidence: 1 success, 2+ failures
+├── presentation/
+│   └── meeting-notes-to-trello-demo-flow.pptx   # the demo deck (synthetic content only)
 └── tests/
     ├── test_input_validation.py
     ├── test_output_validation.py

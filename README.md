@@ -134,6 +134,7 @@ The dashboard listens on `127.0.0.1:8788` only; the tunnel points at port 8787, 
 | `src/omi_webhook.py` | Receives Omi webhooks, queues records, runs the pipeline |
 | `src/dashboard.py`, `src/dashboard.html` | Local demo dashboard: live feed and upload |
 | `examples/omi_conversation.json` | Synthetic Omi webhook payload |
+| `presentation/meeting-notes-to-trello-demo-flow.pptx` | The 2-slide demo deck: the flow, then the hand-off to the live demo |
 | `tests/` | Offline tests |
 
 ## Failure handling
